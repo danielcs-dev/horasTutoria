@@ -10,7 +10,7 @@
 <header class="barra">
     <a class="marca marca-oscura" href="horarios.php"><span class="marca-icono">H</span> HORAS DE TUTORÍA</a>
     <div class="usuario">
-        <span><?php echo $_SESSION['usuario_nombre']; ?> · <?php echo ucfirst($rol); ?></span>
+        <span><?php echo $_SESSION['usuario_nombre']; ?> · <?php echo ucfirst($rol ?? ''); ?></span>
         <a href="../../login/controlador/logout.php">Cerrar sesión</a>
     </div>
 </header>
