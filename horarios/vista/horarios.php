@@ -77,7 +77,7 @@
                             </div>
                             <div class="acciones">
                                 <a href="horarios.php?editar=<?php echo $h['id']; ?>">Editar</a>
-                                <form method="post" action="horarios.php">
+                                <form method="post" action="horarios.php" onsubmit="return confirm('¿Seguro que quieres borrar este horario?');">
                                     <input type="hidden" name="id" value="<?php echo $h['id']; ?>">
                                     <button class="boton-borrar" type="submit" name="borrar">Borrar</button>
                                 </form>
