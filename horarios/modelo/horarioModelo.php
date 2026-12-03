@@ -1,4 +1,10 @@
 <?php
+// =====================================================================
+// horarios/modelo/horarioModelo.php   (MODELO de la página principal)
+// SQL de la tabla "horarios" y "reservas" para publicar y reservar.
+// Editar y borrar horarios están en ../../editar-eliminar/modelo/
+// Las funciones NO controlan errores: lo hace el controlador con try/catch.
+// =====================================================================
 
 // Devuelve los horarios publicados por un profesor.
 function listarHorariosProfesor($profesor_id) {
@@ -49,35 +55,6 @@ function crearHorario($datos, $profesor_id) {
         $datos['hora_inicio'], $datos['hora_fin'], $datos['aula'],
         $datos['descripcion'], $datos['plazas']
     ]);
-}
-
-// Busca un horario que pertenezca al profesor.
-function buscarHorarioProfesor($id, $profesor_id) {
-    $conexion = conectar();
-    $consulta = $conexion->prepare("SELECT * FROM horarios WHERE id = ? AND profesor_id = ?");
-    $consulta->execute([$id, $profesor_id]);
-    return $consulta->fetch(PDO::FETCH_ASSOC);
-}
-
-// Actualiza un horario.
-function actualizarHorario($datos, $profesor_id) {
-    $conexion = conectar();
-    $consulta = $conexion->prepare(
-        "UPDATE horarios SET titulo=?, asignatura=?, fecha=?, hora_inicio=?, hora_fin=?, aula=?, descripcion=?, plazas=?
-        WHERE id=? AND profesor_id=?"
-    );
-    $consulta->execute([
-        $datos['titulo'], $datos['asignatura'], $datos['fecha'], $datos['hora_inicio'],
-        $datos['hora_fin'], $datos['aula'], $datos['descripcion'], $datos['plazas'],
-        $datos['id'], $profesor_id
-    ]);
-}
-
-// Elimina un horario si pertenece al profesor.
-function borrarHorario($id, $profesor_id) {
-    $conexion = conectar();
-    $consulta = $conexion->prepare("DELETE FROM horarios WHERE id = ? AND profesor_id = ?");
-    $consulta->execute([$id, $profesor_id]);
 }
 
 // Reserva una plaza para el alumno. No permite duplicados ni superar las plazas.

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Horas de Tutoría</title>
-    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../../comun/css/estilos.css">
 </head>
 <body class="fondo-panel">
 <header class="barra">
     <a class="marca marca-oscura" href="horarios.php"><span class="marca-icono">H</span> HORAS DE TUTORÍA</a>
     <div class="usuario">
         <span><?php echo $_SESSION['usuario_nombre']; ?> · <?php echo ucfirst($rol); ?></span>
-        <a href="logout.php">Cerrar sesión</a>
+        <a href="../../login/controlador/logout.php">Cerrar sesión</a>
     </div>
 </header>
 
@@ -32,30 +32,26 @@
     <?php if($rol == 'profesor') { ?>
         <div class="columnas">
             <section class="tarjeta formulario-horario">
-                <span class="etiqueta"><?php if($horarioEditar) { ?>MODIFICAR PUBLICACIÓN<?php } else { ?>NUEVA PUBLICACIÓN<?php } ?></span>
-                <h2><?php if($horarioEditar) { ?>Editar horario<?php } else { ?>Publicar horario disponible<?php } ?></h2>
+                <span class="etiqueta">NUEVA PUBLICACIÓN</span>
+                <h2>Publicar horario disponible</h2>
                 <form method="post" action="horarios.php">
-                    <?php if($horarioEditar) { ?>
-                        <input type="hidden" name="id" value="<?php echo $horarioEditar['id']; ?>">
-                    <?php } ?>
                     <label>Título de la tutoría</label>
-                    <input type="text" name="titulo" placeholder="Ej. Resolución de dudas" value="<?php if($horarioEditar) { echo $horarioEditar['titulo']; } ?>" required>
+                    <input type="text" name="titulo" placeholder="Ej. Resolución de dudas" required>
                     <label>Asignatura</label>
-                    <input type="text" name="asignatura" placeholder="Ej. Desarrollo web" value="<?php if($horarioEditar) { echo $horarioEditar['asignatura']; } ?>" required>
+                    <input type="text" name="asignatura" placeholder="Ej. Desarrollo web" required>
                     <div class="fila">
-                        <div><label>Fecha</label><input type="date" name="fecha" value="<?php if($horarioEditar) { echo $horarioEditar['fecha']; } ?>" required></div>
-                        <div><label>Aula</label><input type="text" name="aula" placeholder="Ej. Aula 2.4" value="<?php if($horarioEditar) { echo $horarioEditar['aula']; } ?>"></div>
+                        <div><label>Fecha</label><input type="date" name="fecha" required></div>
+                        <div><label>Aula</label><input type="text" name="aula" placeholder="Ej. Aula 2.4"></div>
                     </div>
                     <div class="fila">
-                        <div><label>Hora de inicio</label><input type="time" name="hora_inicio" value="<?php if($horarioEditar) { echo $horarioEditar['hora_inicio']; } ?>" required></div>
-                        <div><label>Hora de fin</label><input type="time" name="hora_fin" value="<?php if($horarioEditar) { echo $horarioEditar['hora_fin']; } ?>" required></div>
+                        <div><label>Hora de inicio</label><input type="time" name="hora_inicio" required></div>
+                        <div><label>Hora de fin</label><input type="time" name="hora_fin" required></div>
                     </div>
                     <label>Número de plazas</label>
-                    <input type="number" name="plazas" min="1" value="<?php if($horarioEditar) { echo $horarioEditar['plazas']; } else { echo '1'; } ?>" required>
+                    <input type="number" name="plazas" min="1" value="1" required>
                     <label>Descripción (opcional)</label>
-                    <textarea name="descripcion" rows="3" placeholder="Información adicional para los alumnos"><?php if($horarioEditar) { echo $horarioEditar['descripcion']; } ?></textarea>
-                    <button type="submit" name="<?php if($horarioEditar) { ?>actualizar<?php } else { ?>publicar<?php } ?>"><?php if($horarioEditar) { ?>Guardar cambios<?php } else { ?>Publicar horario<?php } ?> <span>→</span></button>
-                    <?php if($horarioEditar) { ?><a class="cancelar" href="horarios.php">Cancelar edición</a><?php } ?>
+                    <textarea name="descripcion" rows="3" placeholder="Información adicional para los alumnos"></textarea>
+                    <button type="submit" name="publicar">Publicar horario <span>→</span></button>
                 </form>
             </section>
 
@@ -76,8 +72,8 @@
                                 <p>◷ <?php echo substr($h['hora_inicio'],0,5); ?> - <?php echo substr($h['hora_fin'],0,5); ?> · <?php echo $h['aula']; ?></p>
                             </div>
                             <div class="acciones">
-                                <a href="horarios.php?editar=<?php echo $h['id']; ?>">Editar</a>
-                                <form method="post" action="horarios.php" onsubmit="return confirm('¿Seguro que quieres borrar este horario?');">
+                                <a href="../../editar-eliminar/controlador/editarEliminar.php?editar=<?php echo $h['id']; ?>">Editar</a>
+                                <form method="post" action="../../editar-eliminar/controlador/editarEliminar.php">
                                     <input type="hidden" name="id" value="<?php echo $h['id']; ?>">
                                     <button class="boton-borrar" type="submit" name="borrar">Borrar</button>
                                 </form>

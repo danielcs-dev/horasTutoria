@@ -1,56 +1,54 @@
 <?php
-require_once '../modelo/conexion.php';
-require_once '../modelo/Usuario.php';
-require_once '../modelo/usuarioModelo.php';
+// =====================================================================
+// controlador/registro.php   (CONTROLADOR del registro)
+//
+// ORDEN:
+//   PASO 1: cargar el modelo y abrir la sesión
+//   PASO 2: si se envió el formulario, crear el usuario
+//   PASO 3: mostrar la VISTA
+// =====================================================================
 
-session_start();
+// ---------- PASO 1: MODELO Y SESIÓN ----------
+require_once '../../comun/conexion.php';       // la función conectar()
+require_once '../modelo/Usuario.php';        // la clase Usuario
+require_once '../modelo/usuarioModelo.php';  // las funciones del SQL de usuarios
+session_start();  // abre la sesión
 
-$mensaje = "";
+$mensaje = "";  // vacío por defecto
 
-if(isset($_POST['registrar'])) {
-    $nombre = trim($_POST['nombre']);
-    $apellidos = trim($_POST['apellidos']);
-    $dni = strtoupper(trim($_POST['dni']));
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
+// ---------- PASO 2: CREAR EL USUARIO ----------
+if(isset($_POST['registrar'])) {  // ¿se pulsó el botón name='registrar'?
 
-    // Validación de campos
-    if($nombre === "" || $apellidos === "" || $dni === "" || $email === "" || $password === "") {
-        $mensaje = "Rellena todos los campos.";
+    try {  // intenta; si algo falla, salta al catch
+
+        // Montamos un objeto Usuario con los datos del formulario
+        $usuario = new Usuario();
+        $usuario->setApellidos($_POST['apellidos']);
+        $usuario->setNombre($_POST['nombre']);
+        $usuario->setDni($_POST['dni']);
+        $usuario->setEmail($_POST['email']);
+
+        // Encriptamos el password (nunca se guarda en texto plano)
+        $usuario->setPassword(password_hash($_POST['password'], PASSWORD_DEFAULT));
+
+        crearUsuario($usuario);  // le pedimos al MODELO que lo guarde
+
+        // Todo bien: dejamos un mensaje en la sesión y vamos al login
+        $_SESSION['mensaje'] = "Usuario registrado correctamente. Ya puedes iniciar sesión.";
+        header('Location: login.php');
+        exit;
     }
-    elseif(!preg_match('/^[0-9]{8}[A-Z]$/', $dni)) {
-        $mensaje = "El DNI no es válido. Debe tener 8 números y una letra.";
-    }
-    elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $mensaje = "El correo electrónico no es válido.";
-    }
-    elseif(strlen($password) < 6) {
-        $mensaje = "La contraseña debe tener al menos 6 caracteres.";
-    }
-    else {
-        try {
-            $usuario = new Usuario();
-            $usuario->setApellidos($apellidos);
-            $usuario->setNombre($nombre);
-            $usuario->setDni($dni);
-            $usuario->setEmail($email);
-            $usuario->setPassword(password_hash($password, PASSWORD_DEFAULT));
+    catch(PDOException $e) {  // si algo falló
 
-            crearUsuario($usuario);
-
-            $_SESSION['mensaje'] = "Cuenta creada correctamente. Ya puedes iniciar sesión.";
-            header('Location: login.php');
-            exit;
+        // errorInfo[1] es el código de error de MySQL. 1062 = valor duplicado (email repetido)
+        if(isset($e->errorInfo[1]) && $e->errorInfo[1] == 1062) {
+            $mensaje = "Ese email ya está registrado.";
         }
-        catch(PDOException $e) {
-            if(isset($e->errorInfo[1]) && $e->errorInfo[1] == 1062) {
-                $mensaje = "Ese email ya está registrado.";
-            }
-            else {
-                $mensaje = "No se ha podido completar el registro.";
-            }
+        else {
+            $mensaje = "Error: el usuario no se ha registrado.";
         }
     }
 }
 
+// ---------- PASO 3: VISTA ----------
 require '../vista/registro.php';
