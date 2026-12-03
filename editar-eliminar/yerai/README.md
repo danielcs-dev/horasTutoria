@@ -41,7 +41,4 @@ Anota aquí cualquier error encontrado durante las pruebas y cómo se resolvió:
 
 - Pendiente de pruebas.
 
-## Conclusión
-
-Completa este apartado después de ejecutar todos los casos: indica cuáles han pasado, cuáles han fallado y si la historia #8 queda lista para entregar.
 
